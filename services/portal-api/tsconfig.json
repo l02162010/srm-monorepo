@@ -1,0 +1,6 @@
+{
+  "extends": "@srm/tsconfig/node.json",
+  "include": [
+    "src"
+  ]
+}

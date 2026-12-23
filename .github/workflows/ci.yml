@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      units: ${{ steps.affected.outputs.units }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/bidding-api/go.mod
+          cache-dependency-path: services/bidding-api/go.sum
+      - run: pnpm install --frozen-lockfile
+      - name: 契約產生的程式碼必須是最新的
+        run: pnpm generate && git diff --exit-code
+      - name: 檢查受影響的專案（分支第一次 push 沒有比較基準，全部檢查）
+        run: |
+          if [ -z "${TURBO_SCM_BASE//0/}" ]; then scope=""; else scope="--affected"; fi
+          pnpm exec turbo run typecheck test build $scope
+      - id: affected
+        run: echo "units=$(node scripts/affected.mjs)" >> "$GITHUB_OUTPUT"
+
+  # 每個受影響的單元各跑一個 job，只驗證映像建得起來，不推送。
+  image:
+    needs: check
+    if: needs.check.outputs.units != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: ${{ fromJSON(needs.check.outputs.units) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f */${{ matrix.unit }}/Dockerfile --build-arg GIT_SHA="$GITHUB_SHA" .

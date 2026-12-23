@@ -1,0 +1,93 @@
+openapi: 3.0.3
+info: { title: 採購 API, version: 0.1.0 }
+paths:
+  /api/procurement/requests:
+    get:
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PurchaseRequest' } } } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CreatePurchaseRequest' } } }
+      responses:
+        '201':
+          description: Created
+          content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseRequest' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /api/procurement/requests/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseRequest' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /api/procurement/requests/{id}/auction:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      summary: 將採購單送入競標
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StartAuction' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseRequest' } } }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  responses:
+    Error:
+      description: 錯誤
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    RequestStatus: { type: string, enum: [draft, bidding, awarded, unsold] }
+    PurchaseRequest:
+      type: object
+      required: [id, no, title, spec, quantity, unit, budget, neededBy, status, requesterName, createdAt]
+      properties:
+        id: { type: string }
+        no: { type: string }
+        title: { type: string }
+        spec: { type: string }
+        quantity: { type: integer }
+        unit: { type: string }
+        budget: { type: integer, format: int64, description: 總預算（新台幣元） }
+        neededBy: { type: string, format: date }
+        status: { $ref: '#/components/schemas/RequestStatus' }
+        requesterName: { type: string }
+        createdAt: { type: string, format: date-time }
+        auctionId: { type: string }
+        award:
+          type: object
+          required: [supplierName, amount]
+          properties:
+            supplierName: { type: string }
+            amount: { type: integer, format: int64 }
+    CreatePurchaseRequest:
+      type: object
+      required: [title, spec, quantity, unit, budget, neededBy]
+      properties:
+        title: { type: string }
+        spec: { type: string }
+        quantity: { type: integer }
+        unit: { type: string }
+        budget: { type: integer, format: int64 }
+        neededBy: { type: string, format: date }
+    StartAuction:
+      type: object
+      required: [startPrice, minDecrement, durationSeconds]
+      properties:
+        startPrice: { type: integer, format: int64 }
+        minDecrement: { type: integer, format: int64 }
+        durationSeconds: { type: integer }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }

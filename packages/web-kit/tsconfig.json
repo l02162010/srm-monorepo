@@ -1,0 +1,7 @@
+{
+  "extends": "@srm/tsconfig/web.json",
+  "include": [
+    "src",
+    "vite.ts"
+  ]
+}

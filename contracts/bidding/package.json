@@ -1,0 +1,16 @@
+{
+  "name": "@srm/contract-bidding",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./gen/index.ts"
+  },
+  "scripts": {
+    "generate": "openapi-typescript openapi.yaml -o gen/index.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "catalog:",
+    "typescript": "catalog:"
+  }
+}

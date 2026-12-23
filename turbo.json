@@ -1,0 +1,49 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalPassThroughEnv": [
+    "GO*",
+    "CGO_ENABLED",
+    "LOCALAPPDATA",
+    "APPDATA",
+    "USERPROFILE",
+    "HOME"
+  ],
+  "tasks": {
+    "transit": {
+      "dependsOn": [
+        "^transit"
+      ]
+    },
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "transit"
+      ],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": [
+        "transit"
+      ],
+      "outputs": []
+    },
+    "generate": {
+      "dependsOn": [
+        "transit"
+      ],
+      "cache": false
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

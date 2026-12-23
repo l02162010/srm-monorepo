@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.turbo/
+*.log
+.env
+.env.local
+deploy/versions.env
+.pnpm-store/
+images.gitlab-ci.yml
+deploy/releases.json

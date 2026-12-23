@@ -1,0 +1,73 @@
+name: srm
+
+# 每個部署單元都有自己的映像版本，寫在 deploy/versions.env，由 pnpm release 維護。
+x-unit: &unit
+  restart: unless-stopped
+  stop_grace_period: 10s
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: srm
+      POSTGRES_PASSWORD: postgres
+    ports: ['127.0.0.1:55432:5432']
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # 走 TCP 檢查：初始化期間的暫時伺服器只開 socket，不會被誤判成就緒。
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'bidding', '-d', 'srm']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['127.0.0.1:8080:8080']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+
+  portal-web:
+    <<: *unit
+    image: srm/portal-web:${PORTAL_WEB_TAG:-none}
+
+  portal-api:
+    <<: *unit
+    image: srm/portal-api:${PORTAL_API_TAG:-none}
+    environment:
+      DATABASE_URL: postgres://portal:portal@db:5432/srm
+      DEMO_LOGIN: 'true'
+
+  procurement-web:
+    <<: *unit
+    image: srm/procurement-web:${PROCUREMENT_WEB_TAG:-none}
+
+  procurement-api:
+    <<: *unit
+    image: srm/procurement-api:${PROCUREMENT_API_TAG:-none}
+    environment:
+      DATABASE_URL: postgres://procurement:procurement@db:5432/srm
+      JWKS_URL: http://portal-api:8080/.well-known/jwks.json
+      BIDDING_URL: http://bidding-api:8080
+
+  bidding-web:
+    <<: *unit
+    image: srm/bidding-web:${BIDDING_WEB_TAG:-none}
+
+  console-web:
+    <<: *unit
+    image: srm/console-web:${CONSOLE_WEB_TAG:-none}
+
+  bidding-api:
+    <<: *unit
+    image: srm/bidding-api:${BIDDING_API_TAG:-none}
+    environment:
+      DATABASE_URL: postgres://bidding:bidding@db:5432/srm
+      JWKS_URL: http://portal-api:8080/.well-known/jwks.json
+      PROCUREMENT_URL: http://procurement-api:8080
+
+volumes:
+  db:

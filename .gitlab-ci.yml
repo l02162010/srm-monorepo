@@ -1,0 +1,44 @@
+# 檢查受影響的專案，再為每個受影響的部署單元產生各自的映像 job（子流水線）。
+stages: [check, images]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+check:
+  stage: check
+  image: node:24
+  variables:
+    GIT_DEPTH: 0
+    GO_VERSION: 1.26.1
+  cache:
+    key:
+      files: [pnpm-lock.yaml]
+    paths: [.pnpm-store]
+  before_script:
+    - curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -C /usr/local -xz
+    - export PATH="$PATH:/usr/local/go/bin"
+    - corepack enable
+    - pnpm install --frozen-lockfile --store-dir .pnpm-store
+  script:
+    - export TURBO_SCM_BASE="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-$CI_COMMIT_BEFORE_SHA}"
+    # 契約產生的程式碼必須是最新的
+    - pnpm generate
+    - git diff --exit-code
+    # 分支第一次 push 沒有前一個 commit 可以比較，全部檢查
+    - if [ -z "${TURBO_SCM_BASE//0/}" ]; then scope=""; else scope="--affected"; fi
+    - pnpm exec turbo run typecheck test build $scope
+    - node scripts/gitlab-images.mjs > images.gitlab-ci.yml
+  artifacts:
+    paths: [images.gitlab-ci.yml]
+    expire_in: 1 day
+
+images:
+  stage: images
+  needs: [check]
+  trigger:
+    include:
+      - artifact: images.gitlab-ci.yml
+        job: check
+    strategy: depend

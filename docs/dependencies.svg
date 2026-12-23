@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 912" width="1200" height="912" role="img" aria-label="專案相依關係" font-family="'Noto Sans TC','Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC',sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b6875"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f5fa8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b1441c"/></marker></defs>
+<rect width="1200" height="912" fill="#fff"/>
+<text x="40" y="44" font-size="24" fill="#17212b" text-anchor="start" font-weight="700">專案相依關係</text><text x="40" y="70" font-size="15" fill="#5b6875" text-anchor="start">箭頭指向被依賴的專案；改動某個專案時，指向它的專案都會受影響</text>
+<rect x="90" y="112" width="240" height="60" rx="6" fill="#f3f5f7" stroke="#5b6875" stroke-width="1.5"/><text x="210" y="137" font-size="16" fill="#5b6875" text-anchor="middle" font-weight="700">web-kit</text><text x="210" y="158" font-size="14" fill="#5b6875" text-anchor="middle">前端共用</text>
+<rect x="870" y="112" width="240" height="60" rx="6" fill="#f3f5f7" stroke="#5b6875" stroke-width="1.5"/><text x="990" y="137" font-size="16" fill="#5b6875" text-anchor="middle" font-weight="700">service-kit</text><text x="990" y="158" font-size="14" fill="#5b6875" text-anchor="middle">Hono 後端共用</text>
+<rect x="90" y="282" width="240" height="60" rx="6" fill="#e6ecf0" stroke="#2f4858" stroke-width="1.5"/><text x="210" y="307" font-size="16" fill="#2f4858" text-anchor="middle" font-weight="700">portal-web</text><text x="210" y="328" font-size="14" fill="#5b6875" text-anchor="middle">Vue 3</text>
+<rect x="480" y="282" width="240" height="60" rx="6" fill="#fff" stroke="#5b6875" stroke-width="1.5"/><text x="600" y="307" font-size="16" fill="#5b6875" text-anchor="middle" font-weight="700">contract-portal</text><text x="600" y="328" font-size="14" fill="#5b6875" text-anchor="middle">OpenAPI 契約</text>
+<rect x="870" y="282" width="240" height="60" rx="6" fill="#e6ecf0" stroke="#2f4858" stroke-width="1.5"/><text x="990" y="307" font-size="16" fill="#2f4858" text-anchor="middle" font-weight="700">portal-api</text><text x="990" y="328" font-size="14" fill="#5b6875" text-anchor="middle">Hono</text>
+<path d="M330 312L478 312" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M870 312L722 312" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="90" y="402" width="240" height="60" rx="6" fill="#e4eef8" stroke="#1f5fa8" stroke-width="1.5"/><text x="210" y="427" font-size="16" fill="#1f5fa8" text-anchor="middle" font-weight="700">procurement-web</text><text x="210" y="448" font-size="14" fill="#5b6875" text-anchor="middle">Vue 3</text>
+<rect x="480" y="402" width="240" height="60" rx="6" fill="#fff" stroke="#5b6875" stroke-width="1.5"/><text x="600" y="427" font-size="16" fill="#5b6875" text-anchor="middle" font-weight="700">contract-procurement</text><text x="600" y="448" font-size="14" fill="#5b6875" text-anchor="middle">OpenAPI 契約</text>
+<rect x="870" y="402" width="240" height="60" rx="6" fill="#e4eef8" stroke="#1f5fa8" stroke-width="1.5"/><text x="990" y="427" font-size="16" fill="#1f5fa8" text-anchor="middle" font-weight="700">procurement-api</text><text x="990" y="448" font-size="14" fill="#5b6875" text-anchor="middle">Hono</text>
+<path d="M330 432L478 432" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M870 432L722 432" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="90" y="522" width="240" height="60" rx="6" fill="#fbeae3" stroke="#b1441c" stroke-width="1.5"/><text x="210" y="547" font-size="16" fill="#b1441c" text-anchor="middle" font-weight="700">bidding-web</text><text x="210" y="568" font-size="14" fill="#5b6875" text-anchor="middle">Vue 3</text>
+<rect x="480" y="522" width="240" height="60" rx="6" fill="#fff" stroke="#5b6875" stroke-width="1.5"/><text x="600" y="547" font-size="16" fill="#5b6875" text-anchor="middle" font-weight="700">contract-bidding</text><text x="600" y="568" font-size="14" fill="#5b6875" text-anchor="middle">OpenAPI 契約</text>
+<rect x="870" y="522" width="240" height="60" rx="6" fill="#fbeae3" stroke="#b1441c" stroke-width="1.5"/><text x="990" y="547" font-size="16" fill="#b1441c" text-anchor="middle" font-weight="700">bidding-api</text><text x="990" y="568" font-size="14" fill="#5b6875" text-anchor="middle">Go</text>
+<path d="M330 552L478 552" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M870 552L722 552" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M90 552L50 552L50 142L88 142" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M90 312L50 312" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round"/>
+<path d="M90 432L50 432" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round"/>
+<path d="M1110 432L1150 432L1150 142L1112 142" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1110 312L1150 312" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round"/>
+<path d="M330 142L560 142L560 280" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M870 142L640 142L640 280" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M870 450L795 450L795 536L722 536" fill="none" stroke="#1f5fa8" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#p)"/>
+<text x="806" y="500" font-size="14" fill="#1f5fa8" text-anchor="start" font-weight="700">採購呼叫競標</text>
+<rect x="90" y="642" width="240" height="60" rx="6" fill="#e2f1ef" stroke="#1d6b63" stroke-width="1.5"/><text x="210" y="667" font-size="16" fill="#1d6b63" text-anchor="middle" font-weight="700">console-web</text><text x="210" y="688" font-size="14" fill="#5b6875" text-anchor="middle">Vue 3</text>
+<rect x="480" y="642" width="240" height="60" rx="6" fill="#fff" stroke="#5b6875" stroke-width="1.5"/><text x="600" y="667" font-size="16" fill="#5b6875" text-anchor="middle" font-weight="700">docs</text><text x="600" y="688" font-size="14" fill="#5b6875" text-anchor="middle">系統圖（SVG）</text>
+<path d="M330 672L478 672" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M90 672L50 672L50 552" fill="none" stroke="#5b6875" stroke-width="1.75" stroke-linejoin="round"/>
+<text x="40" y="756" font-size="16" fill="#17212b" text-anchor="start" font-weight="700">改動後需要重新部署的單元</text>
+<text x="40" y="786" font-size="15" fill="#17212b" text-anchor="start">contract-bidding</text>
+<text x="230" y="786" font-size="15" fill="#5b6875" text-anchor="start">bidding-web、bidding-api、procurement-api</text>
+<text x="40" y="812" font-size="15" fill="#17212b" text-anchor="start">web-kit</text>
+<text x="230" y="812" font-size="15" fill="#5b6875" text-anchor="start">四個前端</text>
+<text x="40" y="838" font-size="15" fill="#17212b" text-anchor="start">service-kit</text>
+<text x="230" y="838" font-size="15" fill="#5b6875" text-anchor="start">portal-api、procurement-api</text>
+<text x="40" y="864" font-size="15" fill="#17212b" text-anchor="start">docs</text>
+<text x="230" y="864" font-size="15" fill="#5b6875" text-anchor="start">只有 console-web</text>
+<text x="40" y="890" font-size="15" fill="#17212b" text-anchor="start">bidding-api 本身</text>
+<text x="230" y="890" font-size="15" fill="#5b6875" text-anchor="start">只有 bidding-api</text>
+</svg>

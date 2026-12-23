@@ -1,0 +1,25 @@
+{
+  "name": "@srm/portal-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env.development src/index.ts",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=cjs --external:pg-native --outfile=dist/index.cjs",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@srm/service-kit": "workspace:*",
+    "hono": "catalog:",
+    "zod": "catalog:",
+    "@srm/contract-portal": "workspace:*",
+    "jose": "catalog:"
+  },
+  "devDependencies": {
+    "@srm/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "esbuild": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,45 @@
+{
+	admin off
+	auto_https off
+}
+
+# 目標容器正在替換時先保留請求並重試，使用者不會看到錯誤頁。
+(to) {
+	reverse_proxy {args[0]}:8080 {
+		lb_try_duration 15s
+		lb_try_interval 250ms
+	}
+}
+
+:8080 {
+	handle /api/portal/* {
+		import to portal-api
+	}
+	handle /api/procurement/* {
+		import to procurement-api
+	}
+	handle /api/bidding/* {
+		import to bidding-api
+	}
+
+	redir /procurement /procurement/
+	handle /procurement/* {
+		import to procurement-web
+	}
+	redir /bidding /bidding/
+	handle /bidding/* {
+		import to bidding-web
+	}
+	redir /console /console/
+	handle /console/* {
+		forward_auth portal-api:8080 {
+			uri /internal/console-access
+			lb_try_duration 15s
+			lb_try_interval 250ms
+		}
+		import to console-web
+	}
+	handle {
+		import to portal-web
+	}
+}

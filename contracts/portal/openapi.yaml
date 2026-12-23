@@ -1,0 +1,96 @@
+openapi: 3.0.3
+info: { title: 入口網站 API, version: 0.1.0 }
+paths:
+  /api/portal/personas:
+    get:
+      summary: Demo 可用的身分
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/User' } } } }
+  /api/portal/session:
+    post:
+      summary: 以 demo 身分登入
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Login' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      summary: 登出
+      responses:
+        '204': { description: No Content }
+  /api/portal/me:
+    get:
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /api/portal/apps:
+    get:
+      summary: 目前身分看得到的系統（導覽列與首頁共用）
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/App' } } } }
+        default: { $ref: '#/components/responses/Error' }
+  /api/portal/deployments:
+    get:
+      summary: 各部署單元目前執行的版本
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Deployment' } } } }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  responses:
+    Error:
+      description: 錯誤
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Role: { type: string, enum: [buyer, supplier] }
+    User:
+      type: object
+      required: [id, name, role, company]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        company: { type: string }
+    Login:
+      type: object
+      required: [personaId]
+      properties:
+        personaId: { type: string }
+    App:
+      type: object
+      required: [key, name, description, path, available]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        description: { type: string }
+        path: { type: string }
+        available: { type: boolean }
+    Deployment:
+      type: object
+      required: [unit, system, kind, runtime, healthy]
+      properties:
+        unit: { type: string }
+        system: { type: string }
+        kind: { type: string, enum: [web, api] }
+        runtime: { type: string }
+        healthy: { type: boolean }
+        version: { type: string }
+        commit: { type: string }
+        builtAt: { type: string }
+        startedAt: { type: string }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
