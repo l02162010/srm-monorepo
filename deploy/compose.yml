@@ -15,10 +15,9 @@ services:
     ports: ['127.0.0.1:55432:5432']
     volumes:
       - db:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       # 走 TCP 檢查：初始化期間的暫時伺服器只開 socket，不會被誤判成就緒。
-      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'bidding', '-d', 'srm']
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'srm']
       interval: 2s
       timeout: 3s
       retries: 30
@@ -51,7 +50,21 @@ services:
     environment:
       DATABASE_URL: postgres://procurement:procurement@db:5432/srm
       JWKS_URL: http://portal-api:8080/.well-known/jwks.json
+      QUOTATION_URL: http://quotation-api:8080
       BIDDING_URL: http://bidding-api:8080
+      CONTRACT_URL: http://contract-api:8080
+
+  quotation-web:
+    <<: *unit
+    image: srm/quotation-web:${QUOTATION_WEB_TAG:-none}
+
+  quotation-api:
+    <<: *unit
+    image: srm/quotation-api:${QUOTATION_API_TAG:-none}
+    environment:
+      DATABASE_URL: postgres://quotation:quotation@db:5432/srm
+      JWKS_URL: http://portal-api:8080/.well-known/jwks.json
+      PROCUREMENT_URL: http://procurement-api:8080
 
   bidding-web:
     <<: *unit
@@ -68,6 +81,17 @@ services:
       DATABASE_URL: postgres://bidding:bidding@db:5432/srm
       JWKS_URL: http://portal-api:8080/.well-known/jwks.json
       PROCUREMENT_URL: http://procurement-api:8080
+
+  contract-web:
+    <<: *unit
+    image: srm/contract-web:${CONTRACT_WEB_TAG:-none}
+
+  contract-api:
+    <<: *unit
+    image: srm/contract-api:${CONTRACT_API_TAG:-none}
+    environment:
+      DATABASE_URL: postgres://contract:contract@db:5432/srm
+      JWKS_URL: http://portal-api:8080/.well-known/jwks.json
 
 volumes:
   db:

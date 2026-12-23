@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { components } from '@srm/contract-portal'
+import type { components } from '@srm/spec-portal'
 import { call, errorMessage, formatTime, portalApi, StatusTag } from '@srm/web-kit'
 import { onMounted, onUnmounted, ref } from 'vue'
 

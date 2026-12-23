@@ -39,13 +39,39 @@ paths:
           description: OK
           content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseRequest' } } }
         default: { $ref: '#/components/responses/Error' }
+  /api/procurement/requests/{id}/rfq:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      summary: 邀請供應商報價
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StartRfq' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseRequest' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /api/procurement/requests/{id}/award:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      summary: 報價截止後，不經競標直接決標給其中一家
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/AwardQuote' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseRequest' } } }
+        default: { $ref: '#/components/responses/Error' }
 components:
   responses:
     Error:
       description: 錯誤
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
   schemas:
-    RequestStatus: { type: string, enum: [draft, bidding, awarded, unsold] }
+    RequestStatus: { type: string, enum: [draft, quoting, quoted, bidding, awarded, unsold] }
     PurchaseRequest:
       type: object
       required: [id, no, title, spec, quantity, unit, budget, neededBy, status, requesterName, createdAt]
@@ -57,10 +83,15 @@ components:
         quantity: { type: integer }
         unit: { type: string }
         budget: { type: integer, format: int64, description: 總預算（新台幣元） }
-        neededBy: { type: string, format: date }
+        neededBy: { type: string, description: YYYY-MM-DD }
         status: { $ref: '#/components/schemas/RequestStatus' }
         requesterName: { type: string }
         createdAt: { type: string, format: date-time }
+        rfqId: { type: string }
+        quotes:
+          type: array
+          description: 報價截止後才有，依金額由低到高
+          items: { $ref: '#/components/schemas/Quote' }
         auctionId: { type: string }
         award:
           type: object
@@ -77,7 +108,50 @@ components:
         quantity: { type: integer }
         unit: { type: string }
         budget: { type: integer, format: int64 }
-        neededBy: { type: string, format: date }
+        neededBy: { type: string, description: YYYY-MM-DD }
+    Quote:
+      type: object
+      required: [supplierId, supplierName, amount, deliveryDays, note]
+      properties:
+        supplierId: { type: string }
+        supplierName: { type: string }
+        amount: { type: integer, format: int64 }
+        deliveryDays: { type: integer }
+        note: { type: string }
+    StartRfq:
+      type: object
+      required: [suppliers, durationSeconds]
+      properties:
+        suppliers:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: { type: string }
+              name: { type: string }
+        durationSeconds: { type: integer }
+    AwardQuote:
+      type: object
+      required: [supplierId]
+      properties:
+        supplierId: { type: string }
+    RequestAwarded:
+      type: object
+      description: 決標後由採購系統送往合約系統 /internal/request-awarded 的事件
+      required: [requestId, requestNo, title, spec, quantity, unit, neededBy, amount, supplierId, supplierName, buyerName]
+      properties:
+        requestId: { type: string }
+        requestNo: { type: string }
+        title: { type: string }
+        spec: { type: string }
+        quantity: { type: integer }
+        unit: { type: string }
+        neededBy: { type: string, description: YYYY-MM-DD }
+        amount: { type: integer, format: int64 }
+        supplierId: { type: string }
+        supplierName: { type: string }
+        buyerName: { type: string }
     StartAuction:
       type: object
       required: [startPrice, minDecrement, durationSeconds]

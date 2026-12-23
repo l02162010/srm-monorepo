@@ -32,7 +32,8 @@ if (!existsSync(versionsFile)) saveVersions()
 const before = containers()
 if (flags.has('--rollback')) for (const unit of targets) rollback(unit)
 else {
-  compose('up', '-d', '--wait', 'db', 'gateway')
+  run(process.execPath, ['scripts/db.mjs'])
+  compose('up', '-d', 'gateway')
   for (const unit of targets) release(unit)
 }
 report()

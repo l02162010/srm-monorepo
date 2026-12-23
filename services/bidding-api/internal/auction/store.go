@@ -4,13 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"log"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"srm/bidding-api/internal/contract"
+	"srm/go-kit/db"
 )
 
 // Channel 是競標有變動時的 Postgres 通知頻道；走資料庫才能在多個執行個體間同步。
@@ -29,12 +29,8 @@ const selectAuction = `
 type Store struct{ pool *pgxpool.Pool }
 
 func Open(ctx context.Context, url string) (*Store, error) {
-	pool, err := pgxpool.New(ctx, url)
+	pool, err := db.Open(ctx, url, migrations)
 	if err != nil {
-		return nil, err
-	}
-	if err := migrate(ctx, pool); err != nil {
-		pool.Close()
 		return nil, err
 	}
 	return &Store{pool}, nil
@@ -162,7 +158,7 @@ func (s *Store) CloseAuction(ctx context.Context, id string) error {
 
 // RunCloser 每秒結算到期的競標。
 func (s *Store) RunCloser(ctx context.Context) {
-	every(ctx, time.Second, func() error {
+	db.Every(ctx, time.Second, func() error {
 		rows, err := s.pool.Query(ctx, "select id from auctions where status = 'open' and ends_at <= now()")
 		if err != nil {
 			return err
@@ -191,19 +187,4 @@ func lock(ctx context.Context, tx pgx.Tx, id string) (Auction, error) {
 func notify(ctx context.Context, tx pgx.Tx, id string) error {
 	_, err := tx.Exec(ctx, "select pg_notify($1, $2)", Channel, id)
 	return err
-}
-
-func every(ctx context.Context, interval time.Duration, work func() error) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-			if err := work(); err != nil && ctx.Err() == nil {
-				log.Printf("背景工作失敗：%v", err)
-			}
-		}
-	}
 }

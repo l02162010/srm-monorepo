@@ -1,0 +1,17 @@
+{
+  "name": "@srm/contract-api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node ../../scripts/with-env.mjs .env.development go run ./cmd/contract-api",
+    "build": "go build -o dist/ ./cmd/contract-api",
+    "typecheck": "go vet ./...",
+    "test": "go test ./...",
+    "generate": "go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -generate types,skip-prune -package api -o internal/api/api.gen.go ../../contracts/contract/openapi.yaml && go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -generate types,skip-prune -package events -o internal/events/events.gen.go ../../contracts/procurement/openapi.yaml"
+  },
+  "devDependencies": {
+    "@srm/spec-contract": "workspace:*",
+    "@srm/spec-procurement": "workspace:*",
+    "@srm/go-kit": "workspace:*"
+  }
+}

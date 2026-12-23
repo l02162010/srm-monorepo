@@ -10,12 +10,14 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"srm/go-kit/db"
 )
 
 // RunOutbox 把截標事件送到採購系統，失敗時退避重試，直到對方接收為止。
 func (s *Store) RunOutbox(ctx context.Context, url string) {
 	client := &http.Client{Timeout: 3 * time.Second}
-	every(ctx, time.Second, func() error {
+	db.Every(ctx, time.Second, func() error {
 		for {
 			sent, err := s.deliverNext(ctx, client, url)
 			if err != nil || !sent {

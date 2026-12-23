@@ -149,12 +149,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/procurement/requests/{id}/rfq": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 邀請供應商報價 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StartRfq"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseRequest"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/procurement/requests/{id}/award": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 報價截止後，不經競標直接決標給其中一家 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AwardQuote"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseRequest"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        RequestStatus: "draft" | "bidding" | "awarded" | "unsold";
+        RequestStatus: "draft" | "quoting" | "quoted" | "bidding" | "awarded" | "unsold";
         PurchaseRequest: {
             id: string;
             no: string;
@@ -167,12 +257,15 @@ export interface components {
              * @description 總預算（新台幣元）
              */
             budget: number;
-            /** Format: date */
+            /** @description YYYY-MM-DD */
             neededBy: string;
             status: components["schemas"]["RequestStatus"];
             requesterName: string;
             /** Format: date-time */
             createdAt: string;
+            rfqId?: string;
+            /** @description 報價截止後才有，依金額由低到高 */
+            quotes?: components["schemas"]["Quote"][];
             auctionId?: string;
             award?: {
                 supplierName: string;
@@ -187,8 +280,42 @@ export interface components {
             unit: string;
             /** Format: int64 */
             budget: number;
-            /** Format: date */
+            /** @description YYYY-MM-DD */
             neededBy: string;
+        };
+        Quote: {
+            supplierId: string;
+            supplierName: string;
+            /** Format: int64 */
+            amount: number;
+            deliveryDays: number;
+            note: string;
+        };
+        StartRfq: {
+            suppliers: {
+                id: string;
+                name: string;
+            }[];
+            durationSeconds: number;
+        };
+        AwardQuote: {
+            supplierId: string;
+        };
+        /** @description 決標後由採購系統送往合約系統 /internal/request-awarded 的事件 */
+        RequestAwarded: {
+            requestId: string;
+            requestNo: string;
+            title: string;
+            spec: string;
+            quantity: number;
+            unit: string;
+            /** @description YYYY-MM-DD */
+            neededBy: string;
+            /** Format: int64 */
+            amount: number;
+            supplierId: string;
+            supplierName: string;
+            buyerName: string;
         };
         StartAuction: {
             /** Format: int64 */

@@ -1,6 +1,8 @@
 FROM golang:1.26-alpine AS build
 WORKDIR /src
-COPY services/bidding-api/go.mod services/bidding-api/go.sum ./
+COPY packages/go-kit packages/go-kit
+COPY services/bidding-api/go.mod services/bidding-api/go.sum services/bidding-api/
+WORKDIR /src/services/bidding-api
 RUN go mod download
 COPY services/bidding-api .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /bidding-api ./cmd/bidding-api

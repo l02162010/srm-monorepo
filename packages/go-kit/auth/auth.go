@@ -33,6 +33,7 @@ type User struct {
 }
 
 func (u User) IsBuyer() bool    { return u.Role == "buyer" }
+func (u User) IsManager() bool  { return u.Role == "manager" }
 func (u User) IsSupplier() bool { return u.Role == "supplier" }
 
 type claims struct {

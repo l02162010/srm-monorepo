@@ -1,12 +1,12 @@
 import {
-  ApiError, SESSION_COOKIE, TOKEN_AUDIENCE, TOKEN_ISSUER, authenticate, createApp, createPool, env, migrate, readJson, readSession, start,
+  ApiError, SESSION_COOKIE, TOKEN_AUDIENCE, TOKEN_ISSUER, authenticate, createApp, createPool, env, migrate, readJson, readSession, requireRole, start,
   type AuthEnv,
 } from '@srm/service-kit'
-import type { components } from '@srm/contract-portal'
+import type { components } from '@srm/spec-portal'
 import { deleteCookie, setCookie } from 'hono/cookie'
 import { SignJWT } from 'jose'
 import { z } from 'zod'
-import { appsFor, checkDeployments, personas } from './catalog.ts'
+import { appsFor, checkDeployments, personas, suppliers } from './catalog.ts'
 import { loadSigningKey } from './keys.ts'
 import { migrations } from './migrations.ts'
 
@@ -34,7 +34,7 @@ async function main() {
       throw error
     })
     if (!user) return c.redirect('/login?next=' + encodeURIComponent(c.req.header('x-forwarded-uri') ?? '/console/'))
-    if (user.role !== 'buyer') return c.redirect('/')
+    if (user.role === 'supplier') return c.redirect('/')
     return c.body(null, 204)
   })
 
@@ -70,6 +70,7 @@ async function main() {
 
   app.get('/api/portal/me', auth, (c) => c.json(c.get('user')))
   app.get('/api/portal/apps', auth, (c) => c.json(appsFor(c.get('user').role)))
+  app.get('/api/portal/suppliers', auth, requireRole('buyer', 'manager'), (c) => c.json(suppliers))
   app.get('/api/portal/deployments', auth, async (c) => c.json(await checkDeployments()))
 
   start(app, pool)

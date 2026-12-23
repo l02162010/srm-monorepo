@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { components } from '@srm/contract-portal'
+import type { components } from '@srm/spec-portal'
 import { call, errorMessage, portalApi } from '@srm/web-kit'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const personas = ref<components['schemas']['User'][]>([])
+const roleNames = { buyer: '採購人員', manager: '採購主管', supplier: '供應商' }
 const error = ref('')
 const busy = ref(false)
 
@@ -48,7 +49,7 @@ async function login(personaId: string) {
         <button class="quiet" type="button" :disabled="busy" @click="login(persona.id)">
           <strong>{{ persona.name }}</strong>
           <span>{{ persona.company }}</span>
-          <span class="muted">{{ persona.role === 'buyer' ? '採購人員' : '供應商' }}</span>
+          <span class="muted">{{ roleNames[persona.role] }}</span>
         </button>
       </li>
     </ul>

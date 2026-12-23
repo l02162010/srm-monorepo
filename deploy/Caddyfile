@@ -18,6 +18,12 @@
 	handle /api/procurement/* {
 		import to procurement-api
 	}
+	handle /api/quotation/* {
+		import to quotation-api
+	}
+	handle /api/contract/* {
+		import to contract-api
+	}
 	handle /api/bidding/* {
 		import to bidding-api
 	}
@@ -25,6 +31,14 @@
 	redir /procurement /procurement/
 	handle /procurement/* {
 		import to procurement-web
+	}
+	redir /quotation /quotation/
+	handle /quotation/* {
+		import to quotation-web
+	}
+	redir /contract /contract/
+	handle /contract/* {
+		import to contract-web
 	}
 	redir /bidding /bidding/
 	handle /bidding/* {

@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@hono/node-server": "catalog:",
-    "@srm/contract-portal": "workspace:*",
+    "@srm/spec-portal": "workspace:*",
     "hono": "catalog:",
     "jose": "catalog:",
     "pg": "catalog:",

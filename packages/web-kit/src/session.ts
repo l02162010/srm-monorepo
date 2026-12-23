@@ -1,4 +1,4 @@
-import type { components, paths } from '@srm/contract-portal'
+import type { components, paths } from '@srm/spec-portal'
 import { reactive } from 'vue'
 import { createApi } from './api.ts'
 

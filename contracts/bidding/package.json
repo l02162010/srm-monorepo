@@ -1,5 +1,5 @@
 {
-  "name": "@srm/contract-bidding",
+  "name": "@srm/spec-bidding",
   "version": "0.1.0",
   "private": true,
   "type": "module",

@@ -7,6 +7,8 @@ const apiProxy = {
   '/api/portal': target(4001),
   '/api/procurement': target(4002),
   '/api/bidding': target(4003),
+  '/api/quotation': target(4004),
+  '/api/contract': target(4005),
 }
 
 /** 所有前端共用的 Vite 設定；proxy 讓開發環境的網址和正式閘道一致。 */

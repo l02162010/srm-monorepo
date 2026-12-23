@@ -9,7 +9,7 @@
     "typecheck": "vue-tsc"
   },
   "dependencies": {
-    "@srm/contract-procurement": "workspace:*",
+    "@srm/spec-procurement": "workspace:*",
     "@srm/web-kit": "workspace:*",
     "vue": "catalog:",
     "vue-router": "catalog:"

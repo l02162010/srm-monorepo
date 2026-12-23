@@ -1,0 +1,135 @@
+openapi: 3.0.3
+info: { title: 報價 API, version: 0.1.0 }
+paths:
+  /api/quotation/rfqs:
+    get:
+      summary: 詢價單；供應商只看得到自己受邀的
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Rfq' } } } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: 建立詢價單（以 requestId 冪等）
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CreateRfq' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/Rfq' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /api/quotation/rfqs/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/Rfq' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /api/quotation/rfqs/{id}/quote:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    put:
+      summary: 送出或修改自己的報價（受邀供應商，截止前）
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SubmitQuote' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/Rfq' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /api/quotation/rfqs/{id}/close:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      summary: 提前截止（採購）
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/Rfq' } } }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  responses:
+    Error:
+      description: 錯誤
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+    RfqStatus: { type: string, enum: [open, closed] }
+    Rfq:
+      type: object
+      required: [id, requestId, title, spec, quantity, unit, status, dueAt, createdAt]
+      properties:
+        id: { type: string }
+        requestId: { type: string }
+        title: { type: string }
+        spec: { type: string }
+        quantity: { type: integer }
+        unit: { type: string }
+        status: { $ref: '#/components/schemas/RfqStatus' }
+        dueAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        invited:
+          type: array
+          description: 只有內部人員看得到
+          items:
+            type: object
+            required: [supplierName, submitted]
+            properties:
+              supplierName: { type: string }
+              submitted: { type: boolean }
+        quotes:
+          type: array
+          description: 只有內部人員在截止後看得到，依金額由低到高
+          items: { $ref: '#/components/schemas/Quote' }
+        mine: { $ref: '#/components/schemas/SubmitQuote' }
+    Quote:
+      type: object
+      required: [supplierId, supplierName, amount, deliveryDays, note]
+      properties:
+        supplierId: { type: string }
+        supplierName: { type: string }
+        amount: { type: integer, format: int64 }
+        deliveryDays: { type: integer }
+        note: { type: string }
+    SubmitQuote:
+      type: object
+      required: [amount, deliveryDays, note]
+      properties:
+        amount: { type: integer, format: int64, description: 總價（新台幣元） }
+        deliveryDays: { type: integer }
+        note: { type: string }
+    CreateRfq:
+      type: object
+      required: [requestId, title, spec, quantity, unit, suppliers, durationSeconds]
+      properties:
+        requestId: { type: string }
+        title: { type: string }
+        spec: { type: string }
+        quantity: { type: integer }
+        unit: { type: string }
+        suppliers:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: { type: string }
+              name: { type: string }
+        durationSeconds: { type: integer }
+    RfqClosed:
+      type: object
+      description: 截止後由報價系統送往採購系統 /internal/rfq-closed 的事件
+      required: [rfqId, requestId, quotes]
+      properties:
+        rfqId: { type: string }
+        requestId: { type: string }
+        quotes: { type: array, items: { $ref: '#/components/schemas/Quote' } }

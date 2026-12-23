@@ -38,6 +38,14 @@ paths:
           description: OK
           content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/App' } } } }
         default: { $ref: '#/components/responses/Error' }
+  /api/portal/suppliers:
+    get:
+      summary: 可邀請的供應商（內部人員）
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Supplier' } } } }
+        default: { $ref: '#/components/responses/Error' }
   /api/portal/deployments:
     get:
       summary: 各部署單元目前執行的版本
@@ -52,7 +60,13 @@ components:
       description: 錯誤
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
   schemas:
-    Role: { type: string, enum: [buyer, supplier] }
+    Role: { type: string, enum: [buyer, manager, supplier] }
+    Supplier:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
     User:
       type: object
       required: [id, name, role, company]

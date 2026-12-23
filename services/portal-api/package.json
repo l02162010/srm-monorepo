@@ -12,7 +12,7 @@
     "@srm/service-kit": "workspace:*",
     "hono": "catalog:",
     "zod": "catalog:",
-    "@srm/contract-portal": "workspace:*",
+    "@srm/spec-portal": "workspace:*",
     "jose": "catalog:"
   },
   "devDependencies": {

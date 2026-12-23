@@ -13,8 +13,9 @@
     "@srm/service-kit": "workspace:*",
     "hono": "catalog:",
     "zod": "catalog:",
-    "@srm/contract-procurement": "workspace:*",
-    "@srm/contract-bidding": "workspace:*"
+    "@srm/spec-procurement": "workspace:*",
+    "@srm/spec-bidding": "workspace:*",
+    "@srm/spec-quotation": "workspace:*"
   },
   "devDependencies": {
     "@srm/tsconfig": "workspace:*",

@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: services/bidding-api/go.mod
-          cache-dependency-path: services/bidding-api/go.sum
+          cache-dependency-path: '**/go.sum'
       - run: pnpm install --frozen-lockfile
       - name: 契約產生的程式碼必須是最新的
         run: pnpm generate && git diff --exit-code

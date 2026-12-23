@@ -12,7 +12,7 @@
     "typecheck": "vue-tsc"
   },
   "dependencies": {
-    "@srm/contract-portal": "workspace:*",
+    "@srm/spec-portal": "workspace:*",
     "@vitejs/plugin-vue": "catalog:",
     "openapi-fetch": "catalog:",
     "vite": "catalog:",

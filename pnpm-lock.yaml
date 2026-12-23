@@ -71,7 +71,7 @@ importers:
 
   apps/bidding-web:
     dependencies:
-      '@srm/contract-bidding':
+      '@srm/spec-bidding':
         specifier: workspace:*
         version: link:../../contracts/bidding
       '@srm/web-kit':
@@ -105,6 +105,40 @@ importers:
       '@srm/docs':
         specifier: workspace:*
         version: link:../../docs
+      '@srm/spec-contract':
+        specifier: workspace:*
+        version: link:../../contracts/contract
+      '@srm/web-kit':
+        specifier: workspace:*
+        version: link:../../packages/web-kit
+      vue:
+        specifier: 'catalog:'
+        version: 3.5.48(typescript@5.9.3)
+      vue-router:
+        specifier: 'catalog:'
+        version: 5.7.6(@vue/compiler-sfc@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16))(vue@3.5.48(typescript@5.9.3))
+    devDependencies:
+      '@srm/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)
+      vue-tsc:
+        specifier: 'catalog:'
+        version: 3.4.4(typescript@5.9.3)
+
+  apps/contract-web:
+    dependencies:
+      '@srm/spec-contract':
+        specifier: workspace:*
+        version: link:../../contracts/contract
       '@srm/web-kit':
         specifier: workspace:*
         version: link:../../packages/web-kit
@@ -133,7 +167,7 @@ importers:
 
   apps/portal-web:
     dependencies:
-      '@srm/contract-portal':
+      '@srm/spec-portal':
         specifier: workspace:*
         version: link:../../contracts/portal
       '@srm/web-kit':
@@ -164,9 +198,40 @@ importers:
 
   apps/procurement-web:
     dependencies:
-      '@srm/contract-procurement':
+      '@srm/spec-procurement':
         specifier: workspace:*
         version: link:../../contracts/procurement
+      '@srm/web-kit':
+        specifier: workspace:*
+        version: link:../../packages/web-kit
+      vue:
+        specifier: 'catalog:'
+        version: 3.5.48(typescript@5.9.3)
+      vue-router:
+        specifier: 'catalog:'
+        version: 5.7.6(@vue/compiler-sfc@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16))(vue@3.5.48(typescript@5.9.3))
+    devDependencies:
+      '@srm/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)
+      vue-tsc:
+        specifier: 'catalog:'
+        version: 3.4.4(typescript@5.9.3)
+
+  apps/quotation-web:
+    dependencies:
+      '@srm/spec-quotation':
+        specifier: workspace:*
+        version: link:../../contracts/quotation
       '@srm/web-kit':
         specifier: workspace:*
         version: link:../../packages/web-kit
@@ -202,6 +267,15 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  contracts/contract:
+    devDependencies:
+      openapi-typescript:
+        specifier: 'catalog:'
+        version: 7.13.0(typescript@5.9.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
   contracts/portal:
     devDependencies:
       openapi-typescript:
@@ -220,14 +294,25 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  contracts/quotation:
+    devDependencies:
+      openapi-typescript:
+        specifier: 'catalog:'
+        version: 7.13.0(typescript@5.9.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
   docs: {}
+
+  packages/go-kit: {}
 
   packages/service-kit:
     dependencies:
       '@hono/node-server':
         specifier: 'catalog:'
         version: 2.1.13(hono@5.0.5)
-      '@srm/contract-portal':
+      '@srm/spec-portal':
         specifier: workspace:*
         version: link:../../contracts/portal
       hono:
@@ -260,7 +345,7 @@ importers:
 
   packages/web-kit:
     dependencies:
-      '@srm/contract-portal':
+      '@srm/spec-portal':
         specifier: workspace:*
         version: link:../../contracts/portal
       '@vitejs/plugin-vue':
@@ -291,18 +376,33 @@ importers:
 
   services/bidding-api:
     devDependencies:
-      '@srm/contract-bidding':
+      '@srm/go-kit':
+        specifier: workspace:*
+        version: link:../../packages/go-kit
+      '@srm/spec-bidding':
         specifier: workspace:*
         version: link:../../contracts/bidding
 
+  services/contract-api:
+    devDependencies:
+      '@srm/go-kit':
+        specifier: workspace:*
+        version: link:../../packages/go-kit
+      '@srm/spec-contract':
+        specifier: workspace:*
+        version: link:../../contracts/contract
+      '@srm/spec-procurement':
+        specifier: workspace:*
+        version: link:../../contracts/procurement
+
   services/portal-api:
     dependencies:
-      '@srm/contract-portal':
-        specifier: workspace:*
-        version: link:../../contracts/portal
       '@srm/service-kit':
         specifier: workspace:*
         version: link:../../packages/service-kit
+      '@srm/spec-portal':
+        specifier: workspace:*
+        version: link:../../contracts/portal
       hono:
         specifier: 'catalog:'
         version: 5.0.5
@@ -331,15 +431,52 @@ importers:
 
   services/procurement-api:
     dependencies:
-      '@srm/contract-bidding':
-        specifier: workspace:*
-        version: link:../../contracts/bidding
-      '@srm/contract-procurement':
-        specifier: workspace:*
-        version: link:../../contracts/procurement
       '@srm/service-kit':
         specifier: workspace:*
         version: link:../../packages/service-kit
+      '@srm/spec-bidding':
+        specifier: workspace:*
+        version: link:../../contracts/bidding
+      '@srm/spec-procurement':
+        specifier: workspace:*
+        version: link:../../contracts/procurement
+      '@srm/spec-quotation':
+        specifier: workspace:*
+        version: link:../../contracts/quotation
+      hono:
+        specifier: 'catalog:'
+        version: 5.0.5
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@srm/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      esbuild:
+        specifier: 'catalog:'
+        version: 0.28.2
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.16
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16))
+
+  services/quotation-api:
+    dependencies:
+      '@srm/service-kit':
+        specifier: workspace:*
+        version: link:../../packages/service-kit
+      '@srm/spec-quotation':
+        specifier: workspace:*
+        version: link:../../contracts/quotation
       hono:
         specifier: 'catalog:'
         version: 5.0.5

@@ -1,4 +1,4 @@
-import type { components } from '@srm/contract-portal'
+import type { components } from '@srm/spec-portal'
 import type { Context, MiddlewareHandler } from 'hono'
 import { getCookie } from 'hono/cookie'
 import { createRemoteJWKSet, errors, jwtVerify, type JWTVerifyGetKey } from 'jose'
@@ -40,9 +40,9 @@ export function authenticate(keys: JWTVerifyGetKey): MiddlewareHandler<AuthEnv> 
   }
 }
 
-export function requireRole(role: User['role']): MiddlewareHandler<AuthEnv> {
+export function requireRole(...roles: User['role'][]): MiddlewareHandler<AuthEnv> {
   return async (c, next) => {
-    if (c.get('user').role !== role) throw new ApiError(403, 'forbidden', '目前身分沒有這項權限')
+    if (!roles.includes(c.get('user').role)) throw new ApiError(403, 'forbidden', '目前身分沒有這項權限')
     await next()
   }
 }

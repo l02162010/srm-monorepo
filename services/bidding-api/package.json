@@ -10,6 +10,7 @@
     "generate": "go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -generate types,skip-prune -package contract -o internal/contract/contract.gen.go ../../contracts/bidding/openapi.yaml"
   },
   "devDependencies": {
-    "@srm/contract-bidding": "workspace:*"
+    "@srm/spec-bidding": "workspace:*",
+    "@srm/go-kit": "workspace:*"
   }
 }

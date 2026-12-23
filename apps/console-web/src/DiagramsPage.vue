@@ -25,6 +25,7 @@ const current = computed(() => diagrams.find((diagram) => diagram.key === props.
 .tabs a { display: flex; align-items: center; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); text-decoration: none; }
 .tabs a:hover { border-color: var(--accent); }
 .tabs a[aria-current] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-.sheet { display: block; overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+/* 大圖可以超出內文寬度，讓圖上的字維持可讀。 */
+.sheet { --wide: min(100vw - 4rem, 96rem); display: block; width: max(100%, var(--wide)); margin-left: min(0px, (100% - var(--wide)) / 2); overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
 .sheet img { display: block; width: 100%; min-width: 48rem; height: auto; }
 </style>

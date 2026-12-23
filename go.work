@@ -1,3 +1,7 @@
 go 1.26.0
 
-use ./services/bidding-api
+use (
+	./packages/go-kit
+	./services/bidding-api
+	./services/contract-api
+)

@@ -1,41 +1,33 @@
 <script setup lang="ts">
-import { call, errorMessage, formatMoney, formatNumber, StatusTag } from '@srm/web-kit'
-import { onMounted, onUnmounted, reactive, ref } from 'vue'
+import { call, errorMessage, formatMoney, formatNumber, session, StatusTag, usePolling } from '@srm/web-kit'
+import { computed, ref } from 'vue'
 import { api, statusLabels, type PurchaseRequest } from './api.ts'
+import AuctionForm from './AuctionForm.vue'
+import RfqForm from './RfqForm.vue'
 
 const props = defineProps<{ id: string }>()
+const path = { params: { path: { id: props.id } } }
+
 const request = ref<PurchaseRequest | null>(null)
-const terms = reactive({ startPrice: 0, minDecrement: 0, durationSeconds: 180 })
 const error = ref('')
 const busy = ref(false)
-const path = { params: { path: { id: props.id } } }
-let timer: ReturnType<typeof setInterval> | undefined
+const isBuyer = computed(() => session.user?.role === 'buyer')
 
-async function load() {
+// 報價與競標的結果由其他系統非同步送回，所以定時更新。
+usePolling(async () => {
+  if (busy.value) return
   try {
     request.value = await call(api.GET('/api/procurement/requests/{id}', path))
-    error.value = ''
   } catch (cause) {
     error.value = errorMessage(cause)
   }
-}
+}, 3000)
 
-onMounted(async () => {
-  await load()
-  if (request.value) {
-    terms.startPrice = request.value.budget
-    terms.minDecrement = Math.max(1, Math.round(request.value.budget / 100))
-  }
-  // 決標結果由競標系統非同步送回，競標期間定時更新。
-  timer = setInterval(() => request.value?.status === 'bidding' && load(), 3000)
-})
-onUnmounted(() => clearInterval(timer))
-
-async function startAuction() {
+async function run(action: Promise<PurchaseRequest>) {
   busy.value = true
   error.value = ''
   try {
-    request.value = await call(api.POST('/api/procurement/requests/{id}/auction', { ...path, body: terms }))
+    request.value = await action
   } catch (cause) {
     error.value = errorMessage(cause)
   } finally {
@@ -63,6 +55,7 @@ async function startAuction() {
         <div><dt>決標金額</dt><dd>{{ formatMoney(request.award.amount) }}</dd></div>
         <div><dt>與預算差額</dt><dd>{{ formatMoney(request.budget - request.award.amount) }}</dd></div>
       </dl>
+      <div><a class="button" :href="'/contract/contracts/' + request.id">查看合約</a></div>
     </section>
 
     <section class="panel">
@@ -74,28 +67,55 @@ async function startAuction() {
         <div><dt>申請人</dt><dd>{{ request.requesterName }}</dd></div>
       </dl>
       <p v-if="request.spec" class="spec">{{ request.spec }}</p>
-      <div v-if="request.auctionId"><a class="button" :href="'/bidding/auctions/' + request.auctionId">前往競標現場</a></div>
+      <div v-if="request.rfqId || request.auctionId" class="links">
+        <a v-if="request.rfqId" :href="'/quotation/rfqs/' + request.rfqId">查看詢價單</a>
+        <a v-if="request.auctionId" :href="'/bidding/auctions/' + request.auctionId">查看競標</a>
+      </div>
     </section>
 
-    <form v-if="request.status === 'draft'" class="panel" @submit.prevent="startAuction">
-      <h2>送出競標</h2>
-      <div class="fields">
-        <label>起標價（元）<input v-model.number="terms.startPrice" type="number" min="1" step="1" required /></label>
-        <label>每次最少降價（元）<input v-model.number="terms.minDecrement" type="number" min="1" step="1" required /></label>
-        <label>競標時間
-          <select v-model.number="terms.durationSeconds">
-            <option :value="60">1 分鐘</option>
-            <option :value="180">3 分鐘</option>
-            <option :value="600">10 分鐘</option>
-            <option :value="3600">1 小時</option>
-          </select>
-        </label>
+    <section v-if="request.quotes" class="panel">
+      <h2>報價比較</h2>
+      <p v-if="request.quotes.length === 0" class="muted">沒有供應商報價，可以改用競標。</p>
+      <div v-else class="scroll">
+        <table>
+          <thead><tr><th>供應商</th><th class="num">總價</th><th class="num">交期</th><th>備註</th><th v-if="isBuyer && request.status === 'quoted'"></th></tr></thead>
+          <tbody>
+            <tr v-for="quote in request.quotes" :key="quote.supplierId">
+              <td>{{ quote.supplierName }}</td>
+              <td class="num">{{ formatMoney(quote.amount) }}</td>
+              <td class="num">{{ quote.deliveryDays }} 天</td>
+              <td class="note">{{ quote.note || '—' }}</td>
+              <td v-if="isBuyer && request.status === 'quoted'" class="num">
+                <button class="quiet" type="button" :disabled="busy" @click="run(call(api.POST('/api/procurement/requests/{id}/award', { ...path, body: { supplierId: quote.supplierId } })))">
+                  直接決標
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div><button :disabled="busy">{{ busy ? '送出中…' : '送出競標' }}</button></div>
-    </form>
+    </section>
+
+    <template v-if="isBuyer">
+      <RfqForm
+        v-if="request.status === 'draft'"
+        :busy="busy"
+        @submit="(body) => run(call(api.POST('/api/procurement/requests/{id}/rfq', { ...path, body })))"
+      />
+      <AuctionForm
+        v-if="request.status === 'draft' || request.status === 'quoted'"
+        :key="request.status"
+        :busy="busy"
+        :start-price="request.quotes?.[0]?.amount ?? request.budget"
+        :hint="request.quotes?.[0] ? '起標價已帶入最低報價。' : '不詢價，直接讓供應商競標。'"
+        @submit="(body) => run(call(api.POST('/api/procurement/requests/{id}/auction', { ...path, body })))"
+      />
+    </template>
   </template>
 </template>
 
 <style scoped>
 .spec { white-space: pre-wrap; }
+.links { display: flex; gap: 1.25rem; }
+.note { white-space: normal; min-width: 12rem; }
 </style>

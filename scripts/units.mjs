@@ -7,10 +7,14 @@ export const root = fileURLToPath(new URL('..', import.meta.url))
 export const units = {
   'portal-api': 'services/portal-api',
   'procurement-api': 'services/procurement-api',
+  'quotation-api': 'services/quotation-api',
   'bidding-api': 'services/bidding-api',
+  'contract-api': 'services/contract-api',
   'portal-web': 'apps/portal-web',
   'procurement-web': 'apps/procurement-web',
+  'quotation-web': 'apps/quotation-web',
   'bidding-web': 'apps/bidding-web',
+  'contract-web': 'apps/contract-web',
   'console-web': 'apps/console-web',
 }
 

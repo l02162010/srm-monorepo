@@ -12,7 +12,7 @@ import { session, StatusTag } from '@srm/web-kit'
       <component :is="app.available ? 'a' : 'div'" class="system" :href="app.available ? app.path : undefined">
         <h2>{{ app.name }}</h2>
         <p class="muted">{{ app.description }}</p>
-        <StatusTag v-if="!app.available" tone="neutral">第二階段</StatusTag>
+        <StatusTag v-if="!app.available" tone="neutral">尚未開放</StatusTag>
       </component>
     </li>
   </ul>
